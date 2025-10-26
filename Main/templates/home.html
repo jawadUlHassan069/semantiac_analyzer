@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Semantic Analyzer</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f9fafc;
+            margin: 0;
+            padding: 0;
+            color: #333;
+        }
+
+        header {
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+            color: white;
+            padding: 1rem 2rem;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        main {
+            max-width: 900px;
+            margin: 2rem auto;
+            background: #fff;
+            padding: 2rem 2.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        form {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 10px;
+            font-size: 1rem;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            resize: vertical;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        textarea:focus {
+            border-color: #4f46e5;
+            box-shadow: 0 0 4px #4f46e5;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        input[type="submit"] {
+            flex: 1;
+            background: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        input[type="submit"]:hover {
+            background: #3730a3;
+            transform: translateY(-2px);
+            box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+        }
+
+        h2 {
+            color: #1e293b;
+            border-left: 4px solid #4f46e5;
+            padding-left: 10px;
+            margin-top: 2rem;
+        }
+
+        p {
+            background: #f3f4f6;
+            padding: 10px 15px;
+            border-radius: 8px;
+            line-height: 1.6;
+        }
+
+        ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        li {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        strong {
+            color: #111827;
+        }
+
+        @media (max-width: 600px) {
+            main {
+                padding: 1.2rem;
+            }
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Semantic Analyzer</h1>
+</header>
+
+<main>
+    <!-- Single text area shared across both actions -->
+    <form method="POST" action="{% url 'analyze' %}">
+        {% csrf_token %}
+        <label for="sample_text">Enter Text for Semantic Analysis:</label>
+        <textarea id="sample_text" name="sample_text" rows="10" cols="50"></textarea>
+
+        <div class="button-group">
+            <input type="submit" value="Analyze">
+        </div>
+    </form>
+
+    <form method="POST" action="{% url 'semantic_search_view' %}">
+        {% csrf_token %}
+        <input type="hidden" name="sample_text" value="{{ request.POST.sample_text }}">
+        <div class="button-group">
+            <input type="submit" value="Semantic Search">
+        </div>
+    </form>
+
+    {% if summary %}
+        <h2>Analysis Summary</h2>
+        <p>{{ summary }}</p>
+    {% endif %}
+    {% if sem_summary %}
+        <h2>Semantic Search Summary</h2>
+        <p>{{ sem_summary }}</p>
+    {% endif %}
+
+    <h2>Detailed Results:</h2>
+    <ul>
+        {% for result in results %}
+            <li>
+                <strong>Input Text:</strong> {{ result.input_text }}<br>
+                <strong>Sentences:</strong> {{ result.sentences }}<br>
+                <strong>Document Embedding Shape:</strong> {{ result.doc_embedding_shape }}<br>
+                <strong>Tokens (first 5):</strong> {{ result.tokens }}
+            </li>
+        {% endfor %}
+    </ul>
+
+    {% if all_results %}
+        <h2>Semantic Search Results:</h2>
+        {% for query_results in all_results %}
+            <p><strong>Query:</strong> {{ query_results.0.query }}</p>
+            <ul>
+                {% for res in query_results %}
+                    <li>{{ res.text }} (Score: {{ res.score }})</li>
+                {% endfor %}
+            </ul>
+        {% endfor %}
+    {% endif %}
+</main>
+
+</body>
+</html>
